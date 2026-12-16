@@ -25,7 +25,35 @@ footer{border-top-color:var(--sea-line)}
 .log-music input{accent-color:#a9d9ff}
 ::selection{background:#a9d9ff;color:#102b46}
 html{scrollbar-color:#7daccb #102b46}
-</style></head><body><main><nav><a href="../../?archive=LOG">← LOG 목록으로</a></nav><article><header><p class="category">BACKUP / LOG · VEIN × MELT</p><h1>유리 너머의 바다</h1><div class="date-music-row"><time datetime="2035-12-08">2035.12.08(토)</time><div class="log-music" role="group" aria-label="배경 음악"><button type="button" id="music-play" aria-label="음악 재생">▶</button><button type="button" id="music-pause" aria-label="음악 일시정지">Ⅱ</button><label for="music-volume">음량</label><input id="music-volume" type="range" min="0" max="100" value="40" aria-label="음악 음량"><span class="music-state" role="status" aria-live="polite"></span></div></div></header><div class="flow-divider" aria-hidden="true"><span>🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･</span></div><div class="log-body"><img class="aquarium-strip" src="./aquarium-strip.gif" width="497" height="37" alt="푸른 수조 안을 헤엄치는 해양생물들"><p class="narration"><em>매표소 앞에서 그녀는 연간회원권 광고판을 오래 보다가 그냥 지나쳤다. 입장권 두 장을 내미는 직원의 손톱에 크리스마스 스티커가 붙어 있었다. 그녀는 그걸 부러운 눈으로 쳐다보았고, 그는 그 시선을 기억해 두었다. 나중에 쓸모가 있을지도 몰랐다.</em></p>
+
+.margin-sea{position:fixed;inset:0;pointer-events:none;z-index:0;user-select:none;overflow:hidden}
+body>main{position:relative;z-index:1}
+.fish-lane{position:absolute;top:0;bottom:0;width:max(0px,calc((100vw - 800px)/2));overflow:hidden;container-type:inline-size}
+.fish-lane-left{left:0}.fish-lane-right{right:0}
+.margin-fish{position:absolute;left:0;width:max-content;max-width:calc(100% - 16px);color:#9cc9dc;opacity:.26;animation:margin-swim var(--cruise,48s) linear var(--arrival,0s) infinite alternate;will-change:transform}
+.margin-fish pre{font:8px/1.12 "Courier New",monospace;letter-spacing:0;white-space:pre;margin:0;animation:margin-sway 6s ease-in-out infinite;transform-origin:center}
+.fish-a{top:22%;--cruise:48s;--arrival:-15s}.fish-b{top:68%;--cruise:61s;--arrival:-36s;opacity:.20}
+.fish-c{top:40%;--cruise:56s;--arrival:-9s}.fish-d{top:81%;--cruise:44s;--arrival:-25s;opacity:.22}
+@keyframes margin-swim{from{transform:translateX(8px)}to{transform:translateX(calc(100cqw - 100% - 8px))}}
+@keyframes margin-sway{0%,100%{translate:0 -3px}50%{translate:0 3px}}
+@media(max-width:1020px){.margin-sea{display:none}}
+@media(prefers-reduced-motion:reduce){.margin-fish,.margin-fish pre{animation:none}.margin-fish{left:12px}}
+</style></head><body><!-- ASCII references: https://www.asciiart.eu/animals/fish ; Fish and Shark, artist unknown. Animated as text to retain crisp characters. -->
+<div class="margin-sea" aria-hidden="true" inert><div class="fish-lane fish-lane-left"><div class="margin-fish fish-a"><pre>  ;,//;,    ,;/
+ o:::::::;;///
+&gt;::::::::;;\\\
+  ''\\\\\'" ';\\</pre></div><div class="margin-fish fish-b"><pre>      .
+\_____)\_____
+/--v____ __`&lt;
+        )/
+        '</pre></div></div><div class="fish-lane fish-lane-right"><div class="margin-fish fish-c"><pre>      .
+\_____)\_____
+/--v____ __`&lt;
+        )/
+        '</pre></div><div class="margin-fish fish-d"><pre>  ;,//;,    ,;/
+ o:::::::;;///
+&gt;::::::::;;\\\
+  ''\\\\\'" ';\\</pre></div></div></div><main><nav><a href="../../?archive=LOG">← LOG 목록으로</a></nav><article><header><p class="category">BACKUP / LOG · VEIN × MELT</p><h1>유리 너머의 바다</h1><div class="date-music-row"><time datetime="2035-12-08">2035.12.08(토)</time><div class="log-music" role="group" aria-label="배경 음악"><button type="button" id="music-play" aria-label="음악 재생">▶</button><button type="button" id="music-pause" aria-label="음악 일시정지">Ⅱ</button><label for="music-volume">음량</label><input id="music-volume" type="range" min="0" max="100" value="40" aria-label="음악 음량"><span class="music-state" role="status" aria-live="polite"></span></div></div></header><div class="flow-divider" aria-hidden="true"><span>🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･🪼⋆.ೃ࿔*:･</span></div><div class="log-body"><img class="aquarium-strip" src="./aquarium-strip.gif" width="497" height="37" alt="푸른 수조 안을 헤엄치는 해양생물들"><p class="narration"><em>매표소 앞에서 그녀는 연간회원권 광고판을 오래 보다가 그냥 지나쳤다. 입장권 두 장을 내미는 직원의 손톱에 크리스마스 스티커가 붙어 있었다. 그녀는 그걸 부러운 눈으로 쳐다보았고, 그는 그 시선을 기억해 두었다. 나중에 쓸모가 있을지도 몰랐다.</em></p>
 <p class="narration"><em>입구를 지나자 공기가 바뀌었다. 바깥의 건조한 난방 바람이 끊기고, 서늘하고 축축한 냄새가 밀려들었다. 소금기와 소독약, 펌프가 물을 순환시키는 낮은 웅웅거림. 서도혁의 걸음이 아주 짧게 멈췄다. 목덜미 쪽 피부 밑에서 무언가가 고개를 드는 감각이 있었다. 폐광의 습기와는 달랐다. 이건 바다였다. 유리에 갇혔어도 바다는 바다였다. 그의 에코는 그걸 알아보고, 반가워하듯 몸을 뒤척였다.</em></p>
 <p class="narration"><em>그는 이를 물었다. 티를 내지 않으려 했다. 그런데 맞잡은 손이 먼저 알았다.</em></p>
 <div class="dialogue-group"><p class="dialogue melt"><span class="speaker">멜트<span aria-hidden="true">｜</span></span><span>&quot;베인. 손 차가워졌어.&quot;</span></p><p class="dialogue vein"><span class="speaker">베인<span aria-hidden="true">｜</span></span><span>&quot;원래 차가워.&quot;</span></p><p class="dialogue melt"><span class="speaker">멜트<span aria-hidden="true">｜</span></span><span>&quot;아까는 안 차가웠어.&quot;</span></p></div>
