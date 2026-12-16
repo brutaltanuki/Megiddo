@@ -38,6 +38,10 @@ body>main{position:relative;z-index:1}
 @keyframes margin-sway{0%,100%{translate:0 -3px}50%{translate:0 3px}}
 @media(max-width:1020px){.margin-sea{display:none}}
 @media(prefers-reduced-motion:reduce){.margin-fish,.margin-fish pre{animation:none}.margin-fish{left:12px}}
+
+.margin-fish{animation:none;max-width:none;transform-origin:center;will-change:transform}
+.margin-fish pre{animation:none;position:relative;transform-origin:center;perspective:180px}
+.fish-glyph{display:inline-block;position:relative;white-space:pre;will-change:transform}
 </style></head><body><!-- ASCII references: https://www.asciiart.eu/animals/fish ; Fish and Shark, artist unknown. Animated as text to retain crisp characters. -->
 <div class="margin-sea" aria-hidden="true" inert><div class="fish-lane fish-lane-left"><div class="margin-fish fish-a"><pre>  ;,//;,    ,;/
  o:::::::;;///
@@ -137,4 +141,43 @@ window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('log-youtube-player',{h
 const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';document.head.append(api);
 addEventListener('pagehide',()=>{if(ready)player.pauseVideo();});
 })();
-</script></body></html>
+</script>
+<script>
+(()=> {
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const fish=[...document.querySelectorAll('.margin-fish')].map((el,i)=>{
+  const pre=el.querySelector('pre'),lines=pre.textContent.split('\n'),width=Math.max(...lines.map(line=>line.length));pre.replaceChildren();
+  const glyphs=[];
+  lines.forEach((line,y)=>{[...line.padEnd(width,' ')].forEach((char,x)=>{const span=document.createElement('span');span.className='fish-glyph';span.textContent=char;pre.append(span);if(char!==' ')glyphs.push({span,x,y});});if(y<lines.length-1)pre.append(document.createTextNode('\n'));});
+  return {el,pre,glyphs,width,headRight:i===1||i===2,phase:i*1.63,period:44+i*6};
+ });
+ let frame=0;
+ function draw(time){
+  if(document.hidden||innerWidth<=1020||reduced.matches){frame=0;return}
+  const t=time/1000;
+  fish.forEach((f,i)=>{
+   const cycle=t/f.period+f.phase,travel=(1-Math.cos(cycle*Math.PI*2))/2;
+   const velocity=Math.sin(cycle*Math.PI*2),direction=velocity>=0?1:-1;
+   const space=Math.max(0,f.el.parentElement.clientWidth-f.el.offsetWidth-24);
+   const pitch=Math.cos(t*.52+f.phase)*2+velocity*1.1;
+   f.el.style.transform='translate('+(12+space*travel)+'px,'+(Math.sin(t*.27+f.phase)*7)+'px) rotate('+pitch+'deg)';
+   // The silhouette narrows continuously while turning, then faces its new heading.
+   const turn=Math.max(.16,Math.min(1,Math.abs(velocity)*5));
+   const facing=(f.headRight?direction:-direction)*turn;
+   f.pre.style.transform='scaleX('+facing+')';
+   const beat=t*(1.7+i*.13)+f.phase;
+   f.glyphs.forEach(g=>{
+    const along=f.headRight?1-g.x/(f.width-1):g.x/(f.width-1);
+    const amplitude=.15+2.4*Math.pow(along,1.9);
+    const wave=Math.sin(beat-along*4.8);
+    const fin=g.y===0||g.y===4?Math.sin(beat*1.15-g.x*.3)*.45:0;
+    g.span.style.transform='translate('+((Math.cos(beat-along*4)*along*.35).toFixed(2))+'px,'+(wave*amplitude+fin).toFixed(2)+'px) rotate('+(wave*along*2.2).toFixed(2)+'deg)';
+   });
+  });
+  frame=requestAnimationFrame(draw);
+ }
+ function start(){if(frame)cancelAnimationFrame(frame);frame=0;if(!document.hidden&&innerWidth>1020&&!reduced.matches)frame=requestAnimationFrame(draw);else if(reduced.matches)fish.forEach(f=>{f.el.style.transform='';f.pre.style.transform='';f.glyphs.forEach(g=>g.span.style.transform='')});}
+ addEventListener('resize',start);document.addEventListener('visibilitychange',start);reduced.addEventListener('change',start);start();
+})();
+</script>
+</body></html>
