@@ -1888,7 +1888,7 @@
     const bgmVolume = bgm.querySelector('input[type="range"]');
     const volumeToggle = bgm.querySelector(".bgm-volume-toggle");
     const volumePanel = bgm.querySelector(".bgm-volume-panel");
-    let bgmPlayer, bgmLoading = false, bgmReady = false, bgmWanted = false;
+    let bgmPlayer, bgmLoading = false, bgmReady = false, bgmWanted = true, bgmUserPaused = false;
     function loadMusicAPI() {
       if (window.YT?.Player) return Promise.resolve();
       return new Promise((resolve, reject) => {
@@ -1900,9 +1900,9 @@
         document.head.append(script);
       });
     }
-    bgmPlay.addEventListener("click", async () => {
+    async function startHomeMusic() {
       bgmWanted = true;
-      if (bgmReady) { bgmPlayer.playVideo(); return; }
+      if (bgmReady) { bgmPlayer.unMute(); bgmPlayer.setVolume(Number(bgmVolume.value)); bgmPlayer.playVideo(); return; }
       if (bgmLoading) return;
       bgmLoading = true;
       bgmStatus.textContent = "불러오는 중";
@@ -1911,13 +1911,13 @@
         await loadMusicAPI();
         bgmPlayer = new YT.Player("bgm-youtube", {
           width: "200", height: "113", videoId: "FO8uIelNYQM",
-          playerVars: { playsinline: 1, rel: 0, loop: 1, playlist: "FO8uIelNYQM" },
+          playerVars: { autoplay: 1, playsinline: 1, rel: 0, loop: 1, playlist: "FO8uIelNYQM", origin: location.origin },
           events: {
             onReady: () => {
               bgmReady = true;
               bgmPlayer.setVolume(Number(bgmVolume.value));
               bgmStatus.textContent = "";
-              if (bgmWanted) bgmPlayer.playVideo();
+              if (bgmWanted) { bgmPlayer.unMute(); bgmPlayer.playVideo(); }
             },
             onStateChange: event => {
               if (event.data === YT.PlayerState.ENDED && bgmWanted) {
@@ -1937,8 +1937,17 @@
         bgmLoading = false;
         bgmStatus.textContent = "음악을 불러오지 못했습니다. 다시 눌러주세요.";
       }
-    });
+    }
+    bgmPlay.addEventListener("click", () => { bgmUserPaused = false; startHomeMusic(); });
+    document.querySelector(".entry-title")?.addEventListener("click", () => { if (!bgmUserPaused) startHomeMusic(); });
+    document.addEventListener("pointerdown", event => {
+      if (!bgmUserPaused && !bgm.contains(event.target) && bgmWanted) startHomeMusic();
+    }, { once: true });
+    document.addEventListener("keydown", () => { if (!bgmUserPaused && bgmWanted) startHomeMusic(); }, { once: true });
+    startHomeMusic();
+    addEventListener("pagehide", () => { if (bgmReady) bgmPlayer.pauseVideo(); });
     bgmPause.addEventListener("click", () => {
+      bgmUserPaused = true;
       bgmWanted = false;
       if (bgmReady) bgmPlayer.pauseVideo();
     });
