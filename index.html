@@ -67,13 +67,14 @@ const names=['intro','character','INVERSION'],d=document.querySelector('dialog')
 function show(k,route=false){
  n=(k+3)%3;
  if(!route)history.replaceState(null,'',['#intro','#orbit','#inversion'][n])
- const reveal=location.hash==='#true-name';main.classList.toggle('reveal',reveal);const second=location.hash==='#character-02'
+ const windName=location.hash==='#true-name-02';const reveal=windName||location.hash==='#true-name';main.classList.toggle('reveal',reveal);const second=windName||location.hash==='#character-02'
  main.classList.toggle('second',second)
  const detail=reveal||second||location.hash==='#character-01'
  main.classList.toggle('orbit',n===1)
  main.classList.toggle('profile',detail)
  document.querySelector('#figure').tabIndex=detail?-1:0
- document.title=second?'Megiddo · Character 02':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
+ setCharacter(second)
+ document.title=windName?'Megiddo · 타휘리마테아':second?'Megiddo · 바람과 폭풍의 주인':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
  renderNotes();d.close();document.getElementById('story').hidden=n!==0;document.querySelector('h2').textContent=names[n];let a=document.querySelector('img');a.style.filter=['none','hue-rotate(235deg)','hue-rotate(90deg)'][n];a.style.transform=['none','rotate(65deg) scale(1.18)','scaleX(-1) rotate(-24deg)'][n];document.body.style.setProperty('--c',['#ed0022','#4145ff','#639400'][n])}
 function panel(list){content.innerHTML=list?names.map((v,j)=>'<button onclick="show('+j+')">0'+(j+1)+'　　 '+v+' ↗</button>').join(''):'<h2>FORM STUDIES</h2><p>하나의 형태를 세 가지 방식으로 바라보는 디지털 전시입니다. 색과 방향이 달라질 때, 가장 먼저 눈에 들어오는 선은 어떻게 달라질까요?</p>';d.showModal()}
 onkeydown=e=>{if(!editor.open&&!d.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(n+(e.key==='ArrowRight'?1:-1))}
@@ -205,7 +206,21 @@ exportNotes.onclick=()=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')placing(false)})
 renderNotes()
 </script><script>
-function routeCast(){show(({'#true-name':1,'#orbit':1,'#character-01':1,'#character-02':1,'#inversion':2})[location.hash]||0,true)}
+const bioBox=document.querySelector('#bio'), nameBox=document.querySelector('#identity')
+const wolfBio=bioBox.innerHTML,wolfIdentity=nameBox.innerHTML
+let currentWind=false
+function setCharacter(wind){
+ if(currentWind===wind)return
+ currentWind=wind
+ bioBox.innerHTML=wind?`<h2>바람과 폭풍의 주인</h2><small>출신: 폴리네시아 신화</small>
+<p>불량해 보이는 인상의 남자. 바다처럼 푸른 머리와 눈을 가진 미청년. 그가 사랑하는 음악은 마치 거칠게 불어오는 바람과 같은 소리를 낸다.</p>
+<p>가벼운 태도가 이별을 덜 아프게 만들어 주기 때문에, 그는 당신과의 애정을 거부한다. 가까워질수록 마지막이 아프다는 걸 누구보다 잘 알기에. 하지만 사실은 그 누구보다도 당신과……</p>
+<p>――그의 소원은 결별이라는 개념의 소멸이다.</p>
+<a id="unlock" href="#true-name-02">神聖解放</a>`:wolfBio
+ nameBox.innerHTML=wind?`<img src="tawhiri.png" alt="폭풍 속 타휘리마테아"><h2 lang="mi">Tāwhirimātea<small lang="ko">타휘리마테아</small></h2><a href="#character-02">← 바람과 폭풍의 주인</a>`:wolfIdentity
+ if(document.querySelector('#portraits').classList.contains('flipped'))document.querySelector('#swap').click()
+}
+function routeCast(){show(({'#true-name-02':1,'#true-name':1,'#orbit':1,'#character-01':1,'#character-02':1,'#inversion':2})[location.hash]||0,true)}
 window.addEventListener('hashchange',routeCast)
 if(location.hash)routeCast()
 </script><style>
@@ -326,7 +341,7 @@ Promise.all(['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAZgCAYAAAAI5qia
 #cast #identity a{color:white;display:inline-block;padding:12px 0;margin-top:2svh;border-bottom:1px solid}
 @media(max-width:760px){#identity img{aspect-ratio:1.68}}
 </style><style>
-#returnCast,.profile #cyan,.second #bio,.second #portraits{display:none}
+#returnCast,.profile #cyan{display:none}
 .profile:not(.reveal){padding-bottom:155px}
 .profile:not(.reveal) #returnCast{display:block;position:absolute;bottom:75px;left:50%;transform:translateX(-50%);width:min(342px,84vw);text-align:center;padding:16px;background:white;color:#101010;border:1px solid;text-decoration:none;font:700 14px sans-serif}
 .profile:not(.reveal) #returnCast:hover{background:#111;color:white}
@@ -335,7 +350,23 @@ Promise.all(['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAZgCAYAAAAI5qia
 #cyan{height:100%;aspect-ratio:.57;position:relative;transition:transform .25s}
 #cyan:before{content:"";position:absolute;inset:0;background:#00cee5;mask:url(guitar.png) center/contain no-repeat}
 #cyan:hover{transform:scale(1.035)}
-.second #cyan{display:block;pointer-events:none;height:min(66svh,760px);max-width:85vw;background:url(guitar.png) center/contain no-repeat}
-.second #cyan:before{display:none}
-</style><style>#verse.aqua{color:#00acc7}#verse.aqua span:nth-child(2){background:#00cee5;color:black}#verse.aqua span:last-child{color:#00e5ff}</style></html>
-
+ .second #portraits:before{background-color:#00cee5;mask-image:url(guitar.png)}
+.second #portraits.flipped:before{mask-image:url(wind.png)}
+.second #portraits .pose{background-image:url(wind.png)!important}
+.second #portraits.flipped .pose{background-image:url(guitar.png)!important}
+.second #bio h2{font-size:clamp(28px,3.8vw,54px)}
+.second #bio small{color:#00778b}
+.second #cast #unlock{background:#00cee5;color:#021823}
+.second #cast #unlock:hover{background:#021823;color:white}
+main.second.reveal{background:#00cee5;color:#021823;--c:#021823}
+.second.reveal #identity h2{font-size:min(13vw,11svh,135px);color:inherit;line-height:1}
+.second.reveal #cast #identity a{color:#021823}
+main.second.reveal nav button:hover{color:white}
+@media(prefers-reduced-motion:no-preference){
+#verse.aqua span:nth-child(4){animation-delay:0s}
+#verse.aqua span:nth-child(2){animation-delay:.5s}
+#verse.aqua span:nth-child(5){animation-delay:1.15s}
+#verse.aqua span:nth-child(1){animation-delay:1.95s}
+#verse.aqua span:nth-child(3){animation-delay:2.65s;color:#00778b}
+}
+</style></html>
