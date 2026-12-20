@@ -225,16 +225,23 @@ if(location.hash)routeCast()
 <dialog id="verse" aria-label="캐릭터 소개 · 누르면 건너뛰기"><span><u>신을 잡아먹는 늑대</u></span><span><u>늪에 사는 자</u></span><span><u>절대 끊어지지 않는 끈</u></span><span><u>북유럽의 종말</u></span><span><u>글레이프니르</u></span></dialog>
 <script>
 const verse=document.querySelector('#verse')
-let endVerse
+const wolfLines=Array.from(verse.querySelectorAll('u'),u=>u.textContent)
+const cyanLines=['플라이아데스 성단','형제의 전쟁','바람과 폭풍','자연재해의 기원','부모의 분리']
+let destination,endVerse
 function finishVerse(){
  if(!verse.open)return
  clearTimeout(endVerse)
  verse.close()
- location.hash='character-01'
+ location.hash=destination
 }
-document.querySelector('#figure').addEventListener('click',e=>{
+for(const pick of document.querySelectorAll('#figure,#cyan'))pick.addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  e.preventDefault()
+ if(main.classList.contains('profile'))return
+ destination=pick.hash
+ const cyan=pick.id==='cyan'
+ verse.classList.toggle('aqua',cyan)
+ verse.querySelectorAll('u').forEach((u,i)=>u.textContent=(cyan?cyanLines:wolfLines)[i])
  verse.showModal();fitVerse()
  endVerse=setTimeout(finishVerse,4100)
 })
@@ -330,5 +337,5 @@ Promise.all(['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAZgCAYAAAAI5qia
 #cyan:hover{transform:scale(1.035)}
 .second #cyan{display:block;pointer-events:none;height:min(66svh,760px);max-width:85vw;background:url(guitar.png) center/contain no-repeat}
 .second #cyan:before{display:none}
-</style></html>
+</style><style>#verse.aqua{color:#00acc7}#verse.aqua span:nth-child(2){background:#00cee5;color:black}#verse.aqua span:last-child{color:#00e5ff}</style></html>
 
