@@ -52,7 +52,7 @@ main.orbit{height:100svh;min-height:620px}
 @media(max-width:760px){.profile #cast{flex-direction:column;bottom:12%;gap:12px}.profile #figure{height:50%}#bio{text-align:center}}
 </style>
 <div id="cast"><a href="#character-01" id="figure" aria-label="신을 삼킨 늑대 상세 보기"></a>
-<a id="cyan" href="#character-02" aria-label="기타를 든 캐릭터 상세 보기"></a><div id="portraits"><div class="pose"></div><button id="swap" hidden>⇄ SWITCH</button></div>
+<a id="cyan" href="#character-02" aria-label="기타를 든 캐릭터 상세 보기"></a><a id="redPick" href="#character-03" aria-label="캐릭터 03 상세 보기"></a><div id="portraits"><div class="pose"></div><button id="swap" hidden>⇄ SWITCH</button></div>
 <div id="bio"><h2>신을 삼킨 늑대</h2><small>출신: 북유럽 신화</small>
 <p>빛나는 푸른 눈과 긴 은색의 양갈래. 서리 냄새가 나는 꼬리가 흔들리며 당신의 흔적을 쫓는다.</p>
 <p>애정은 살육이요, 보호는 억압이다. 당신과 영원히 묶여 있고 싶다. 당신이 자신을 묶는 족쇄가 되어 주길 바란다.</p>
@@ -67,14 +67,17 @@ const names=['intro','character','INVERSION'],d=document.querySelector('dialog')
 function show(k,route=false){
  n=(k+3)%3;
  if(!route)history.replaceState(null,'',['#intro','#orbit','#inversion'][n])
- const windName=location.hash==='#true-name-02';const reveal=windName||location.hash==='#true-name';main.classList.toggle('reveal',reveal);const second=windName||location.hash==='#character-02'
+ const windName=location.hash==='#true-name-02';const thirdName=location.hash==='#true-name-03'
+ const third=thirdName||location.hash==='#character-03'
+ main.classList.toggle('third',third)
+ const reveal=thirdName||windName||location.hash==='#true-name';main.classList.toggle('reveal',reveal);const second=windName||location.hash==='#character-02'
  main.classList.toggle('second',second)
- const detail=reveal||second||location.hash==='#character-01'
+ const detail=third||reveal||second||location.hash==='#character-01'
  main.classList.toggle('orbit',n===1)
  main.classList.toggle('profile',detail)
  document.querySelector('#figure').tabIndex=detail?-1:0
- setCharacter(second)
- document.title=windName?'Megiddo · 타휘리마테아':second?'Megiddo · 바람과 폭풍의 주인':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
+ setCharacter(second,third)
+ document.title=third?'Megiddo · CHARACTER 03':windName?'Megiddo · 타휘리마테아':second?'Megiddo · 바람과 폭풍의 주인':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
  renderNotes();d.close();document.getElementById('story').hidden=n!==0;document.querySelector('h2').textContent=names[n];let a=document.querySelector('img');a.style.filter=['none','hue-rotate(235deg)','hue-rotate(90deg)'][n];a.style.transform=['none','rotate(65deg) scale(1.18)','scaleX(-1) rotate(-24deg)'][n];document.body.style.setProperty('--c',['#ed0022','#4145ff','#639400'][n])}
 function panel(list){content.innerHTML=list?names.map((v,j)=>'<button onclick="show('+j+')">0'+(j+1)+'　　 '+v+' ↗</button>').join(''):'<h2>FORM STUDIES</h2><p>하나의 형태를 세 가지 방식으로 바라보는 디지털 전시입니다. 색과 방향이 달라질 때, 가장 먼저 눈에 들어오는 선은 어떻게 달라질까요?</p>';d.showModal()}
 onkeydown=e=>{if(!editor.open&&!d.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(n+(e.key==='ArrowRight'?1:-1))}
@@ -208,19 +211,35 @@ renderNotes()
 </script><script>
 const bioBox=document.querySelector('#bio'), nameBox=document.querySelector('#identity')
 const wolfBio=bioBox.innerHTML,wolfIdentity=nameBox.innerHTML
-let currentWind=false
-function setCharacter(wind){
- if(currentWind===wind)return
- currentWind=wind
+let activeCard
+function setCharacter(wind,third){
+ const key=third?3:wind?2:1
+ if(activeCard===key)return
+ activeCard=key
  bioBox.innerHTML=wind?`<h2>바람과 폭풍의 주인</h2><small>출신: 폴리네시아 신화</small>
 <p>불량해 보이는 인상의 남자. 바다처럼 푸른 머리와 눈을 가진 미청년. 그가 사랑하는 음악은 마치 거칠게 불어오는 바람과 같은 소리를 낸다.</p>
 <p>가벼운 태도가 이별을 덜 아프게 만들어 주기 때문에, 그는 당신과의 애정을 거부한다. 가까워질수록 마지막이 아프다는 걸 누구보다 잘 알기에. 하지만 사실은 그 누구보다도 당신과……</p>
 <p>――그의 소원은 결별이라는 개념의 소멸이다.</p>
 <a id="unlock" href="#true-name-02">神聖解放</a>`:wolfBio
  nameBox.innerHTML=wind?`<img src="tawhiri.png" alt="폭풍 속 타휘리마테아"><h2 lang="mi">Tāwhirimātea<small lang="ko">타휘리마테아</small></h2><a href="#character-02">← 바람과 폭풍의 주인</a>`:wolfIdentity
+ if(third){
+ bioBox.innerHTML=`<h2>CHARACTER 03</h2><a id="unlock" href="#true-name-03">神聖解放</a>`
+ nameBox.innerHTML=`<img src="burgundy.png" alt="숲속의 붉은 머리 캐릭터"><h2>CHARACTER 03</h2><a href="#character-03">← 캐릭터 소개로</a>`
+ }
+ const line=third?'':wind?'가지 마, 어째서 너마저 아무렇지도 않게 결별을 입에 담는 거야?':'나와 함께 잠들어 줘, 이 영원하고도 아름다운 땅에서.'
+ if(line){
+ const art=nameBox.querySelector('img'), control=document.createElement('button'), words=document.createElement('span')
+ control.className='dialogue'
+ control.setAttribute('aria-pressed','false')
+ words.textContent=line
+ art.replaceWith(control)
+ control.append(art,words)
+ control.onclick=()=>control.setAttribute('aria-pressed',String(control.getAttribute('aria-pressed')!=='true'))
+ control.onblur=()=>control.setAttribute('aria-pressed','false')
+ }
  if(document.querySelector('#portraits').classList.contains('flipped'))document.querySelector('#swap').click()
 }
-function routeCast(){show(({'#true-name-02':1,'#true-name':1,'#orbit':1,'#character-01':1,'#character-02':1,'#inversion':2})[location.hash]||0,true)}
+function routeCast(){show(({'#true-name-03':1,'#character-03':1,'#true-name-02':1,'#true-name':1,'#orbit':1,'#character-01':1,'#character-02':1,'#inversion':2})[location.hash]||0,true)}
 window.addEventListener('hashchange',routeCast)
 if(location.hash)routeCast()
 </script><style>
@@ -368,5 +387,32 @@ main.second.reveal nav button:hover{color:white}
 #verse.aqua span:nth-child(5){animation-delay:1.15s}
 #verse.aqua span:nth-child(1){animation-delay:1.95s}
 #verse.aqua span:nth-child(3){animation-delay:2.65s;color:#00778b}
+}
+</style><style>
+#identity .dialogue{display:block;position:relative;padding:0;width:100%;background:#05050e;color:white}
+#identity .dialogue img{transition:filter .28s}
+.dialogue span{position:absolute;inset:0;display:grid;place-items:center;padding:0 9%;font:600 clamp(15px,1.6vw,24px)/1.8 serif;word-break:keep-all;text-wrap:balance;opacity:0;transition:opacity .22s .12s}
+#identity .dialogue:is(:focus-visible,[aria-pressed=true]) img{filter:brightness(.28)}
+.dialogue:is(:focus-visible,[aria-pressed=true]) span{opacity:1}
+@media(hover:hover){
+#identity .dialogue:hover img{filter:brightness(.28)}
+.dialogue:hover span{opacity:1}
+}
+#redPick{position:relative;height:100%;aspect-ratio:.56;min-width:0;transition:transform .25s}
+#redPick:before{content:"";position:absolute;inset:0;background:#800026;mask:url(aa.png) center/contain no-repeat}
+#redPick:hover{transform:scale(1.035)}
+.profile #redPick{display:none}
+.third #portraits:before{mask-image:url(aa.png);background-color:#800026}
+.third #portraits.flipped:before{mask-image:url(alternate.png)}
+.third #portraits .pose{background-image:url(alternate.png)!important}
+.third #portraits.flipped .pose{background-image:url(aa.png)!important}
+.third #bio small{color:#800026}
+.third #cast #unlock,main.third.reveal{background:#800026}
+.third #cast #unlock:hover{background:black}
+.third #identity h2{font-size:min(11vw,9svh)}
+@media(max-width:760px){
+.orbit:not(.profile) #cast{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:0}
+.orbit:not(.profile) #cast>a{width:100%;max-width:none;aspect-ratio:auto}
+#redPick{grid-column:1/-1}
 }
 </style></html>
