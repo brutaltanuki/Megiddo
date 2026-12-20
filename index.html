@@ -58,7 +58,7 @@ main.orbit{height:100svh;min-height:620px}
 <p>애정은 살육이요, 보호는 억압이다. 당신과 영원히 묶여 있고 싶다. 당신이 자신을 묶는 족쇄가 되어 주길 바란다.</p>
 <p>――그의 소원은 신들의 종말을 재현하는 것이다.</p>
 <a id="unlock" href="#true-name">神聖解放</a><a href="#orbit">← 캐릭터 선택으로</a></div>
-<div id="identity">眞名　 /　 FENRIR<h2>펜리르</h2><a href="#character-01">← 신을 삼킨 늑대</a></div></div>
+<div id="identity"><img src="fenrir.png" alt="눈 덮인 숲에서 정면을 바라보는 펜리르"><h2>Fenrir<small>펜리르</small></h2><a href="#character-01">← 신을 삼킨 늑대</a></div></div>
 <aside><i></i>AX—FS / 2026</aside>
 <footer><em></em><div id="tools"><button id="add"></button><button id="listNotes"></button><button id="exportNotes">GitHub로 보내기 ↗</button></div> DIGITAL EXHIBITION　© 2026</footer></main>
 <dialog><form method=dialog><button>✕　CLOSE</button></form><div id=content></div></dialog>
@@ -304,5 +304,17 @@ Promise.all(['data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAZgCAYAAAAI5qia
  swap.onclick=()=>update(!portraits.classList.contains('flipped'))
 }).catch(()=>{})
 </script>
-</html>
+<style>main.reveal{background:#0735ed;color:white;--c:white;min-height:100svh}
+.reveal>img,.reveal #portraits{display:none}
+.reveal nav,.reveal #tools{background:transparent}
+.reveal #add{background:white;color:#0735ed}
+.reveal.placing #add{background:black;color:white}
+.reveal button:hover,.reveal #identity a:hover{color:#ccdbff}
+.reveal #identity{width:min(89vw,78svh,950px);text-align:center}
+#identity img{display:block;transition:none;position:static;max-width:100%;width:100%;height:auto;aspect-ratio:2.2;object-fit:cover;object-position:50% 40%;opacity:1;mix-blend-mode:normal}
+#identity h2{width:max-content;margin:3svh auto 0;color:white;font:1000 min(28vw,24svh,290px)/.82 Arial,sans-serif;letter-spacing:-.055em;padding-right:.055em;-webkit-text-stroke:.014em}
+#identity small{display:block;font:bold clamp(17px,2.7vmin,34px)/1.3 sans-serif;letter-spacing:.09em;text-align:right;margin-top:1.6svh;-webkit-text-stroke:0}
+#cast #identity a{color:white;display:inline-block;padding:12px 0;margin-top:2svh;border-bottom:1px solid}
+@media(max-width:760px){#identity img{aspect-ratio:1.68}}
+</style></html>
 
