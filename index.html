@@ -52,7 +52,7 @@ main.orbit{height:100svh;min-height:620px}
 @media(max-width:760px){.profile #cast{flex-direction:column;bottom:12%;gap:12px}.profile #figure{height:50%}#bio{text-align:center}}
 </style>
 <div id="cast"><a href="#character-01" id="figure" aria-label="신을 삼킨 늑대 상세 보기"></a>
-<a id="cyan" href="#character-02" aria-label="기타를 든 캐릭터 상세 보기"></a><a id="redPick" href="#character-03" aria-label="캐릭터 03 상세 보기"></a><div id="portraits"><div class="pose"></div><button id="swap" hidden>⇄ SWITCH</button></div>
+<a id="cyan" href="#character-02" aria-label="기타를 든 캐릭터 상세 보기"></a><a id="redPick" href="#character-03" aria-label="오에산의 우두머리 상세 보기"></a><div id="portraits"><div class="pose"></div><button id="swap" hidden>⇄ SWITCH</button></div>
 <div id="bio"><h2>신을 삼킨 늑대</h2><small>출신: 북유럽 신화</small>
 <p>빛나는 푸른 눈과 긴 은색의 양갈래. 서리 냄새가 나는 꼬리가 흔들리며 당신의 흔적을 쫓는다.</p>
 <p>애정은 살육이요, 보호는 억압이다. 당신과 영원히 묶여 있고 싶다. 당신이 자신을 묶는 족쇄가 되어 주길 바란다.</p>
@@ -77,7 +77,7 @@ function show(k,route=false){
  main.classList.toggle('profile',detail)
  document.querySelector('#figure').tabIndex=detail?-1:0
  setCharacter(second,third)
- document.title=third?'Megiddo · CHARACTER 03':windName?'Megiddo · 타휘리마테아':second?'Megiddo · 바람과 폭풍의 주인':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
+ document.title=thirdName?'Megiddo · 酒呑童子':third?'Megiddo · 오에산의 우두머리':windName?'Megiddo · 타휘리마테아':second?'Megiddo · 바람과 폭풍의 주인':reveal?'Megiddo · 펜리르':detail?'Megiddo · 신을 삼킨 늑대':'Megiddo'
  renderNotes();d.close();document.getElementById('story').hidden=n!==0;document.querySelector('h2').textContent=names[n];let a=document.querySelector('img');a.style.filter=['none','hue-rotate(235deg)','hue-rotate(90deg)'][n];a.style.transform=['none','rotate(65deg) scale(1.18)','scaleX(-1) rotate(-24deg)'][n];document.body.style.setProperty('--c',['#ed0022','#4145ff','#639400'][n])}
 function panel(list){content.innerHTML=list?names.map((v,j)=>'<button onclick="show('+j+')">0'+(j+1)+'　　 '+v+' ↗</button>').join(''):'<h2>FORM STUDIES</h2><p>하나의 형태를 세 가지 방식으로 바라보는 디지털 전시입니다. 색과 방향이 달라질 때, 가장 먼저 눈에 들어오는 선은 어떻게 달라질까요?</p>';d.showModal()}
 onkeydown=e=>{if(!editor.open&&!d.open&&['ArrowRight','ArrowLeft'].includes(e.key))show(n+(e.key==='ArrowRight'?1:-1))}
@@ -223,8 +223,12 @@ function setCharacter(wind,third){
 <a id="unlock" href="#true-name-02">神聖解放</a>`:wolfBio
  nameBox.innerHTML=wind?`<img src="tawhiri.png" alt="폭풍 속 타휘리마테아"><h2 lang="mi">Tāwhirimātea<small lang="ko">타휘리마테아</small></h2><a href="#character-02">← 바람과 폭풍의 주인</a>`:wolfIdentity
  if(third){
- bioBox.innerHTML=`<h2>CHARACTER 03</h2><a id="unlock" href="#true-name-03">神聖解放</a>`
- nameBox.innerHTML=`<img src="burgundy.png" alt="숲속의 붉은 머리 캐릭터"><h2>CHARACTER 03</h2><a href="#character-03">← 캐릭터 소개로</a>`
+ bioBox.innerHTML=`<h2>오에산의 우두머리</h2><small>출신: 일본 신화</small>
+<p>붉은 머리칼과 아름다운 외모를 가진 미청년. 스스로 리더이자 대장이라 칭하며 당신의 옆에 서려고 한다. “내가 지켜 줄게. 만족스럽지?”</p>
+<p>원한이 담긴 연서의 저주로 이렇게 되어 버렸다. 그는 돌아가고 싶다. 과거로, 아름다운 지금의 모습 그대로. 그러기 위해서는 당신과 당신의 욕망이 필요하다.</p>
+<p>――그의 소원은 인간이 되는 것이다.</p>
+<a id="unlock" href="#true-name-03">神聖解放</a>`
+ nameBox.innerHTML=`<img src="burgundy.png" alt="숲속의 붉은 머리 캐릭터"><h2 lang="ja">酒呑童子<small lang="ko">슈텐도지</small></h2><a href="#character-03">← 오에산의 우두머리</a>`
  }
  const line=third?'':wind?'가지 마, 어째서 너마저 아무렇지도 않게 결별을 입에 담는 거야?':'나와 함께 잠들어 줘, 이 영원하고도 아름다운 땅에서.'
  if(line){
@@ -260,6 +264,7 @@ if(location.hash)routeCast()
 <script>
 const verse=document.querySelector('#verse')
 const wolfLines=Array.from(verse.querySelectorAll('u'),u=>u.textContent)
+const oniLines=['술 마시는 동자','귀신들의 왕','오에산의 주인','도지기리 야스츠나','신편귀독주']
 const cyanLines=['플라이아데스 성단','형제의 전쟁','바람과 폭풍','자연재해의 기원','부모의 분리']
 let destination,endVerse
 function finishVerse(){
@@ -268,14 +273,16 @@ function finishVerse(){
  verse.close()
  location.hash=destination
 }
-for(const pick of document.querySelectorAll('#figure,#cyan'))pick.addEventListener('click',e=>{
+for(const pick of document.querySelectorAll('#figure,#cyan,#redPick'))pick.addEventListener('click',e=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  e.preventDefault()
  if(main.classList.contains('profile'))return
  destination=pick.hash
+ const oni=pick.id==='redPick'
+ verse.classList.toggle('oni',oni)
  const cyan=pick.id==='cyan'
  verse.classList.toggle('aqua',cyan)
- verse.querySelectorAll('u').forEach((u,i)=>u.textContent=(cyan?cyanLines:wolfLines)[i])
+ verse.querySelectorAll('u').forEach((u,i)=>u.textContent=(oni?oniLines:cyan?cyanLines:wolfLines)[i])
  verse.showModal();fitVerse()
  endVerse=setTimeout(finishVerse,4100)
 })
@@ -409,10 +416,21 @@ main.second.reveal nav button:hover{color:white}
 .third #bio small{color:#800026}
 .third #cast #unlock,main.third.reveal{background:#800026}
 .third #cast #unlock:hover{background:black}
-.third #identity h2{font-size:min(11vw,9svh)}
+.third #identity h2{font-size:min(19vw,16svh);line-height:1.1}
 @media(max-width:760px){
 .orbit:not(.profile) #cast{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:0}
 .orbit:not(.profile) #cast>a{width:100%;max-width:none;aspect-ratio:auto}
 #redPick{grid-column:1/-1}
+}
+</style><style>
+.third #bio h2{font-size:clamp(28px,3.8vw,54px)}
+#verse.oni{color:#800026}
+#verse.oni span:nth-child(2){background:#800026}
+#verse.oni span:last-child{background:#21000a;color:#ffccd7}
+@media(prefers-reduced-motion:no-preference){
+#verse.oni span:nth-child(3){animation-delay:0s}
+#verse.oni span:nth-child(1){animation-delay:.6s}
+#verse.oni span:nth-child(4){animation-delay:1.2s}
+#verse.oni span:nth-child(2){animation-delay:2s}
 }
 </style></html>
