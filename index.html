@@ -444,44 +444,79 @@ body:has(#claws[open]){overflow:hidden}
 (()=>{
  const overlay=document.querySelector('#claws'),canvas=overlay.firstChild,c=canvas.getContext('2d')
  const ease=x=>{const p=unit(x);return p*p*(3-2*p)}
- function lightning(t,w,h){
-  if(t<730)return
-  const trunk=[.56,.544,.51,.525,.485,.49,.433,.51,.484,.455,.409,.445,.392,.54,.507,.529,.487,.472,.426,.497,.486,.443,.467,.44,.41]
-  const gap=.66*ease((t-1490)/730)
-  const power=ease((t-1060)/115)
-  c.save()
-  c.scale(w,h)
-  c.strokeStyle=c.fillStyle
-  c.lineJoin='bevel'
-  for(const side of [-1,1]){
-   c.save()
-   c.translate(side*gap,0)
-   c.beginPath()
-   c.rect(-1,0,3,unit((t-730)/370))
-   c.clip()
-   c.beginPath()
-   trunk.forEach((x,i)=>c.lineTo(x,i/24))
-   c.lineWidth=.005+.017*power
-   c.stroke()
-   for(const [root,length] of (side<0?[[3,13],[6,8],[12,15],[18,9]]:[[4,9],[7,15],[13,11],[19,12]])){
-    let x=trunk[root],y=root/24
-    for(let i=0;i<length;i++){
-     const a=unit((t-730-root*16-i*13)/14)
-     if(!a)break
-     const dx=side*(.025+.022*Math.sin(i*8+root)),dy=.022+.036*Math.cos(i*5+root)
-     c.beginPath();c.moveTo(x,y)
-     x+=dx*a;y+=dy*a;c.lineTo(x,y)
-     c.lineWidth=(.003+.005*power)*(1-i/length);c.stroke()
-    }
+ const glass=document.createElement('canvas')
+ let shards=[]
+ function fracture(w,h){
+  let seed=37
+  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+  shards=[]
+  const count=19
+  let inner=Array.from({length:count},()=>[w/2,h/2])
+  for(const radius of [.07,.19,.37,.82]){
+   const outer=inner.map((_,i)=>{
+    const a=(i+.55*rand())*2*Math.PI/count,r=radius*(.82+.34*rand())
+    return [w*(.5+r*Math.cos(a)),h*(.5+r*Math.sin(a))]
+   })
+   function add(points){
+    const path=new Path2D()
+    let x=0,y=0
+    for(const [px,py] of points){path.lineTo(px,py);x+=px/points.length;y+=py/points.length}
+    path.closePath()
+    const angle=Math.atan2(y-h/2,x-w/2)
+    shards.push({path,x,y,angle,delay:radius*205+rand()*78,spin:rand()*5-2.5,speed:.48+rand()*.82})
    }
-   c.restore()
+   inner.forEach((p,i)=>{
+    const j=(i+1)%count
+    if(radius===.07)add([p,outer[i],outer[j]])
+    else if(rand()<.52){add([p,outer[i],outer[j]]);add([p,outer[j],inner[j]])}
+    else add([p,outer[i],outer[j],inner[j]])
+   })
+   inner=outer
   }
-  if(gap>0){
-   c.globalCompositeOperation='destination-out'
+ }
+ function lightning(t,w,h){
+  if(t<735)return
+  const impact=t-895,ink=c.fillStyle
+  c.save()
+  c.beginPath();c.rect(0,0,w,h*.54*unit((t-735)/160));c.clip()
+  c.strokeStyle=ink;c.lineJoin='bevel'
+  function bolt(points,width){
    c.beginPath()
-   trunk.forEach((x,i)=>c.lineTo(x-gap,i/24))
-   for(let i=24;i>=0;i--)c.lineTo(trunk[i]+gap,i/24)
-   c.fill()
+   for(const [x,y] of points)c.lineTo(x*w,y*h)
+   c.lineWidth=width*Math.min(w,h);c.stroke()
+  }
+  bolt([[.59,0],[.52,.11],[.55,.105],[.46,.24],[.54,.215],[.455,.37],[.51,.35],[.5,.5]],.016+.036*(1-unit(Math.abs(impact)/110)))
+  bolt([[.46,.24],[.36,.29],[.37,.34],[.23,.42]],.005)
+  bolt([[.52,.11],[.66,.21],[.64,.24],[.79,.36]],.004)
+  c.restore()
+  if(impact<0)return
+  if(!shards.length||glass.width!==canvas.width||glass.height!==canvas.height){
+   glass.width=canvas.width;glass.height=canvas.height
+   glass.getContext('2d').drawImage(canvas,0,0)
+   fracture(w,h)
+  }
+  c.save()
+  const kick=Math.min(w,h)*.025*Math.exp(-impact/85)
+  c.translate(kick*Math.cos(impact*.092),kick*Math.sin(impact*.117))
+  c.strokeStyle=ink
+  if(impact<230){
+   c.beginPath();c.arc(w/2,h/2,Math.hypot(w,h)*.6*ease(impact/205),0,Math.PI*2);c.clip()
+   c.lineWidth=1.4
+   for(const part of shards)c.stroke(part.path)
+  }else{
+   c.clearRect(-20,-20,w+40,h+40)
+   for(const {path,x,y,angle,delay,spin,speed} of shards){
+    const p=unit((impact-230-delay)/1030),flight=speed*p*(2-p)
+    if(p===1)continue
+    c.save()
+    c.translate(x+w*flight*Math.cos(angle),y+h*(flight*Math.sin(angle)+1.45*p*p))
+    c.rotate(spin*p);c.scale(1-.77*p,Math.cos(p*spin*1.6))
+    c.translate(-x,-y)
+    c.globalAlpha=1-ease((p-.55)/.45)
+    c.lineWidth=2;c.stroke(path);c.clip(path)
+    c.drawImage(glass,0,0,w,h)
+    c.restore()
+   }
   }
   c.restore()
  }
@@ -559,7 +594,7 @@ body:has(#claws[open]){overflow:hidden}
   target=link.hash
   mode=['#true-name','#true-name-02','#true-name-03'].indexOf(target)
   if(mode<0){location.hash=target;return}
-  overlay.showModal()
+  shards=[];overlay.showModal()
   start=performance.now();draw(start)
   location.hash=target
  })
