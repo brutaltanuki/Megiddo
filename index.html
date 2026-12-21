@@ -612,13 +612,12 @@ body:has(#claws[open]){overflow:hidden}
   frame=requestAnimationFrame(draw)
  }
  main.addEventListener('click',e=>{
-  const link=e.target.closest('#unlock,.fourth #returnCast')
+  const link=e.target.closest('#unlock')
   if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   e.preventDefault()
   target=link.hash
-  mode=['#true-name','#true-name-02','#true-name-03','#orbit'].indexOf(target)
+  mode=['#true-name','#true-name-02','#true-name-03','#true-name-04'].indexOf(target)
   if(mode<0){location.hash=target;return}
-  overlay.setAttribute('aria-label',mode===3?'달의 변화 · 누르면 건너뛰기':'신성해방 · 누르면 건너뛰기')
   overlay.showModal()
   start=performance.now();draw(start)
   location.hash=target
