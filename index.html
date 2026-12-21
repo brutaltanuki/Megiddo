@@ -444,40 +444,45 @@ body:has(#claws[open]){overflow:hidden}
 (()=>{
  const overlay=document.querySelector('#claws'),canvas=overlay.firstChild,c=canvas.getContext('2d')
  const ease=x=>{const p=unit(x);return p*p*(3-2*p)}
- function sea(t,w,h){
-  const surge=ease((t-1590)/450)
-  const level=1.09-.27*ease((t-560)/640)-.94*surge
+ function lightning(t,w,h){
+  if(t<730)return
+  const trunk=[.56,.544,.51,.525,.485,.49,.433,.51,.484,.455,.409,.445,.392,.54,.507,.529,.487,.472,.426,.497,.486,.443,.467,.44,.41]
+  const gap=.66*ease((t-1490)/730)
+  const power=ease((t-1060)/115)
   c.save()
   c.scale(w,h)
-  c.beginPath()
-  c.moveTo(0,1.1)
-  for(let i=0;i<=120;i++){
-   const x=i/120
-   c.lineTo(x,level+.042*Math.sin(11*x+t*.009)+.022*Math.sin(18*x-t*.012))
-  }
-  c.lineTo(1,1.1);c.fill()
-  function breaker(delay,reverse,height){
-   const age=t-delay
-   if(age<=0)return
-   const rise=ease(age/490),fall=ease((age-440)/325)
-   const curl=ease((age-240)/390)
-   const x=.09+.28*rise+.34*fall
-   const amp=height*rise*(1-.82*fall)
+  c.strokeStyle=c.fillStyle
+  c.lineJoin='bevel'
+  for(const side of [-1,1]){
    c.save()
-   if(reverse){c.translate(1,0);c.scale(-1,1)}
-   c.translate(x,level)
-   c.scale(1,amp)
+   c.translate(side*gap,0)
    c.beginPath()
-   c.moveTo(-1,.02)
-   c.bezierCurveTo(-.39,.03,-.41,-.98,0,-1)
-   c.bezierCurveTo(.12,-1,.22+.12*curl,-.89,.22+.12*curl,-.69+.62*curl)
-   c.bezierCurveTo(.14,-.86+.23*curl,-.07,-.71,.015,-.28)
-   c.bezierCurveTo(.1,.16,.38,-.15,.67,.02)
-   c.lineTo(.67,2);c.lineTo(-1,2);c.fill()
+   c.rect(-1,0,3,unit((t-730)/370))
+   c.clip()
+   c.beginPath()
+   trunk.forEach((x,i)=>c.lineTo(x,i/24))
+   c.lineWidth=.005+.017*power
+   c.stroke()
+   for(const [root,length] of (side<0?[[3,13],[6,8],[12,15],[18,9]]:[[4,9],[7,15],[13,11],[19,12]])){
+    let x=trunk[root],y=root/24
+    for(let i=0;i<length;i++){
+     const a=unit((t-730-root*16-i*13)/14)
+     if(!a)break
+     const dx=side*(.025+.022*Math.sin(i*8+root)),dy=.022+.036*Math.cos(i*5+root)
+     c.beginPath();c.moveTo(x,y)
+     x+=dx*a;y+=dy*a;c.lineTo(x,y)
+     c.lineWidth=(.003+.005*power)*(1-i/length);c.stroke()
+    }
+   }
    c.restore()
   }
-  breaker(570,false,.59)
-  breaker(1060,true,.88)
+  if(gap>0){
+   c.globalCompositeOperation='destination-out'
+   c.beginPath()
+   trunk.forEach((x,i)=>c.lineTo(x-gap,i/24))
+   for(let i=24;i>=0;i--)c.lineTo(trunk[i]+gap,i/24)
+   c.fill()
+  }
   c.restore()
  }
  function pour(t,w,h){
@@ -522,7 +527,7 @@ body:has(#claws[open]){overflow:hidden}
   const ink=c.fillStyle
   c.restore();c.fillStyle=ink
   if(mode){
-   if(mode===1)sea(t,w,h)
+   if(mode===1)lightning(t,w,h)
    else pour(t,w,h)
    c.save();c.globalCompositeOperation='destination-out'
    c.globalAlpha=unit((t-2110)/390);c.fillStyle='black';c.fillRect(0,0,w,h);c.restore()
