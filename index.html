@@ -443,54 +443,35 @@ body:has(#claws[open]){overflow:hidden}
 <script>
 (()=>{
  const overlay=document.querySelector('#claws'),canvas=overlay.firstChild,c=canvas.getContext('2d')
+ const ease=x=>{const p=unit(x);return p*p*(3-2*p)}
  function sea(t,w,h){
-  const p=unit((t-590)/1510),s=t/1000
-  const colors=['#00758b','#00abc7','#00e6ff','#0086aa','#00cce6']
-  for(let k=0;k<5;k++){
-   const dir=k%2?-1:1
-   const base=h*(1.39-1.82*p+.075*k)
-   const wave=new Path2D()
-   wave.moveTo(-w,h*2)
-   for(let j=-60;j<=460;j++){
-    const u=j/400,a=u*10-dir*s*6+k*3.7
-    const crest=Math.pow((1+Math.cos(a))/2,3)
-    const x=w*(u+dir*.073*crest)
-    const y=base+h*(.04*Math.sin(5*u+s*7)-.24*crest+.025*Math.sin(3*a+s)+.009*Math.sin(11*a)+.006*Math.sin(33*a+s))
-    wave.lineTo(x,y)
-    if(crest>.42&&j%2===0){
-     const age=(s*2.5+j*.618)%1
-     c.fillStyle='#beffff'
-     c.fillRect(x+dir*age*w*.085,y-h*.34*age*(1-age),2+age*3,2)
-    }
-   }
-   wave.lineTo(2*w,2*h);wave.closePath()
-   c.fillStyle=colors[k];c.fill(wave)
-   c.strokeStyle='#ceffff';c.lineWidth=2;c.stroke(wave)
+  const level=1.28-1.58*ease((t-580)/1540)
+  const wave=new Path2D()
+  wave.moveTo(-w,2*h)
+  for(let j=-100;j<=500;j++){
+   const u=j/400,phase=u*9-t*.0058
+   const crest=((1+Math.cos(phase))/2)**3
+   const x=u+.112*crest
+   const y=level+.065*Math.sin(phase*.58)-.215*crest+.025*Math.sin(phase*2+.7)
+   wave.lineTo(x*w,y*h)
   }
+  wave.lineTo(2*w,2*h)
+  c.fill(wave)
  }
  function pour(t,w,h){
   const fall=unit((t-640)/410),fill=unit((t-1050)/1060)
-  const level=h*(1-1.05*fill),mid=w/2,r=Math.max(4,w*.009)
-  const stream=c.createLinearGradient(mid-r,0,mid+r,0)
-  stream.addColorStop(0,'#870019');stream.addColorStop(.36,'#ff4753');stream.addColorStop(1,'#c60025')
-  c.fillStyle=stream
-  c.fillRect(mid-r,0,2*r,Math.min(h*fall*fall,level+15))
+  const level=h*(1-1.05*fill),r=Math.max(4,w*.009)
+  c.beginPath()
+  c.roundRect(w/2-r,-2*r,r*2,Math.max(0,Math.min(h*fall*fall,level+3*r)+2*r),r)
+  c.fill()
   if(!fill)return
-  const pool=new Path2D()
-  pool.moveTo(0,h)
-  for(let i=0;i<=300;i++){
-   const d=Math.abs(i/300-.5)
-   pool.lineTo(w*i/300,level+h*(.012*Math.sin(d*57-t*.02)*Math.exp(-4*d)-.038*Math.exp(-60*d)))
+  c.beginPath();c.moveTo(0,h)
+  for(let i=0;i<=240;i++){
+   const d=Math.abs(i/240-.5)
+   const ripple=.018*Math.sin(32*d-16*fill)*Math.exp(-4*d)
+   c.lineTo(w*i/240,level+h*(ripple-.036*Math.exp(-1200*d*d)))
   }
-  pool.lineTo(w,h)
-  const red=c.createLinearGradient(0,level,0,h+1)
-  red.addColorStop(0,'#ff1434');red.addColorStop(.25,'#c50028');red.addColorStop(1,'#790020')
-  c.fillStyle=red;c.fill(pool);c.strokeStyle='#ff6576';c.lineWidth=2;c.stroke(pool)
-  for(let i=0;i<24;i++){
-   const a=(fill*4+i*.618)%1
-   c.fillStyle='#ff2340';c.beginPath()
-   c.arc(mid+(i%2?1:-1)*a*w*(.035+.012*(i%7)),level-h*a*(1-a)*(.12+.055*(i%5)),r*.35*(1-a),0,Math.PI*2);c.fill()
-  }
+  c.lineTo(w,h);c.fill()
  }
  let frame,start,target,mode
  function close(){cancelAnimationFrame(frame);overlay.close()}
@@ -510,13 +491,14 @@ body:has(#claws[open]){overflow:hidden}
   c.save()
   c.translate(w/2,h/2)
   c.font='900 '+size+'px serif';c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle=['#315eff','#00eaff','#ef1539'][mode];c.shadowColor='#1244ff';c.shadowBlur=0
+  c.fillStyle=['#315eff','#00cee5','#e30932'][mode]
   Array.from('神聖解放').forEach((letter,i)=>{
    let a=unit((t-i*85)/290)
    c.globalAlpha=a
    c.fillText(letter,(i-1.5)*size*(1.13+.38*(1-a)+split),size*.06)
   })
-  c.restore()
+  const ink=c.fillStyle
+  c.restore();c.fillStyle=ink
   if(mode){
    if(mode===1)sea(t,w,h)
    else pour(t,w,h)
@@ -532,15 +514,15 @@ body:has(#claws[open]){overflow:hidden}
      let u=(side===1?j:140-j)*reach/140
      let x=w*(1.12-1.24*u-.12*Math.sin(Math.PI*u)+offset*(.8+.45*u))
      let y=h*(-.26+1.52*u+offset*.48)
-     let edge=Math.sin(Math.PI*u)*(.011+.005*Math.sin(u*7+i)+.002*Math.sin(j*19+i)+split*2.7)
+     let edge=Math.sin(Math.PI*u)*(.016+.004*Math.sin(u*7+i)+split*2.7)
      cut.lineTo(x+side*w*edge,y)
     }
    }
    cut.closePath()
-   c.save()
-   c.strokeStyle='#144fff';c.lineWidth=7;c.stroke(cut);c.strokeStyle='#bceaff';c.lineWidth=2;c.stroke(cut)
-   c.shadowBlur=0;c.globalCompositeOperation='destination-out';c.fill(cut);c.restore()
+   c.fill(cut)
   }
+  if(!mode)canvas.style.opacity=1-ease((t-1730)/320)
+  else canvas.style.opacity=1
   frame=requestAnimationFrame(draw)
  }
  main.addEventListener('click',e=>{
