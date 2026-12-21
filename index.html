@@ -443,15 +443,64 @@ body:has(#claws[open]){overflow:hidden}
 <script>
 (()=>{
  const overlay=document.querySelector('#claws'),canvas=overlay.firstChild,c=canvas.getContext('2d')
- let frame,start
+ function sea(t,w,h){
+  const p=unit((t-590)/1510),s=t/1000
+  const colors=['#00758b','#00abc7','#00e6ff','#0086aa','#00cce6']
+  for(let k=0;k<5;k++){
+   const dir=k%2?-1:1
+   const base=h*(1.39-1.82*p+.075*k)
+   const wave=new Path2D()
+   wave.moveTo(-w,h*2)
+   for(let j=-60;j<=460;j++){
+    const u=j/400,a=u*10-dir*s*6+k*3.7
+    const crest=Math.pow((1+Math.cos(a))/2,3)
+    const x=w*(u+dir*.073*crest)
+    const y=base+h*(.04*Math.sin(5*u+s*7)-.24*crest+.025*Math.sin(3*a+s)+.009*Math.sin(11*a)+.006*Math.sin(33*a+s))
+    wave.lineTo(x,y)
+    if(crest>.42&&j%2===0){
+     const age=(s*2.5+j*.618)%1
+     c.fillStyle='#beffff'
+     c.fillRect(x+dir*age*w*.085,y-h*.34*age*(1-age),2+age*3,2)
+    }
+   }
+   wave.lineTo(2*w,2*h);wave.closePath()
+   c.fillStyle=colors[k];c.fill(wave)
+   c.strokeStyle='#ceffff';c.lineWidth=2;c.stroke(wave)
+  }
+ }
+ function pour(t,w,h){
+  const fall=unit((t-640)/410),fill=unit((t-1050)/1060)
+  const level=h*(1-1.05*fill),mid=w/2,r=Math.max(4,w*.009)
+  const stream=c.createLinearGradient(mid-r,0,mid+r,0)
+  stream.addColorStop(0,'#870019');stream.addColorStop(.36,'#ff4753');stream.addColorStop(1,'#c60025')
+  c.fillStyle=stream
+  c.fillRect(mid-r,0,2*r,Math.min(h*fall*fall,level+15))
+  if(!fill)return
+  const pool=new Path2D()
+  pool.moveTo(0,h)
+  for(let i=0;i<=300;i++){
+   const d=Math.abs(i/300-.5)
+   pool.lineTo(w*i/300,level+h*(.012*Math.sin(d*57-t*.02)*Math.exp(-4*d)-.038*Math.exp(-60*d)))
+  }
+  pool.lineTo(w,h)
+  const red=c.createLinearGradient(0,level,0,h+1)
+  red.addColorStop(0,'#ff1434');red.addColorStop(.25,'#c50028');red.addColorStop(1,'#790020')
+  c.fillStyle=red;c.fill(pool);c.strokeStyle='#ff6576';c.lineWidth=2;c.stroke(pool)
+  for(let i=0;i<24;i++){
+   const a=(fill*4+i*.618)%1
+   c.fillStyle='#ff2340';c.beginPath()
+   c.arc(mid+(i%2?1:-1)*a*w*(.035+.012*(i%7)),level-h*a*(1-a)*(.12+.055*(i%5)),r*.35*(1-a),0,Math.PI*2);c.fill()
+  }
+ }
+ let frame,start,target,mode
  function close(){cancelAnimationFrame(frame);overlay.close()}
  overlay.onclick=close
  overlay.onkeydown=e=>{e.stopPropagation();if(['Enter','Escape',' '].includes(e.key)){e.preventDefault();close()}}
- window.addEventListener('hashchange',()=>{if(overlay.open&&location.hash!=='#true-name')close()})
+ window.addEventListener('hashchange',()=>{if(overlay.open&&location.hash!==target)close()})
  const unit=x=>Math.max(0,Math.min(1,x))
  function draw(now){
   const t=now-start,w=overlay.clientWidth,h=overlay.clientHeight,dpr=Math.min(2,devicePixelRatio)
-  if(t>=2050){close();return}
+  if(t>=(mode?2500:2050)){close();return}
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
   }
@@ -461,14 +510,19 @@ body:has(#claws[open]){overflow:hidden}
   c.save()
   c.translate(w/2,h/2)
   c.font='900 '+size+'px serif';c.textAlign='center';c.textBaseline='middle'
-  c.fillStyle='#315eff';c.shadowColor='#1244ff';c.shadowBlur=0
+  c.fillStyle=['#315eff','#00eaff','#ef1539'][mode];c.shadowColor='#1244ff';c.shadowBlur=0
   Array.from('神聖解放').forEach((letter,i)=>{
    let a=unit((t-i*85)/290)
    c.globalAlpha=a
    c.fillText(letter,(i-1.5)*size*(1.13+.38*(1-a)+split),size*.06)
   })
   c.restore()
-  for(let i=0;i<4;i++){
+  if(mode){
+   if(mode===1)sea(t,w,h)
+   else pour(t,w,h)
+   c.save();c.globalCompositeOperation='destination-out'
+   c.globalAlpha=unit((t-2110)/390);c.fillStyle='black';c.fillRect(0,0,w,h);c.restore()
+  }else for(let i=0;i<4;i++){
    const f=unit((t-950-i*42)/330)
    if(!f)continue
    const reach=f*(2-f),offset=(i-1.5)*.105
@@ -490,11 +544,15 @@ body:has(#claws[open]){overflow:hidden}
   frame=requestAnimationFrame(draw)
  }
  main.addEventListener('click',e=>{
-  if(!e.target.closest('#unlock[href="#true-name"]')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const link=e.target.closest('#unlock')
+  if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
   e.preventDefault()
+  target=link.hash
+  mode=['#true-name','#true-name-02','#true-name-03'].indexOf(target)
+  if(mode<0){location.hash=target;return}
   overlay.showModal()
   start=performance.now();draw(start)
-  location.hash='true-name'
+  location.hash=target
  })
 })()
 </script>
