@@ -433,4 +433,69 @@ main.second.reveal nav button:hover{color:white}
 #verse.oni span:nth-child(4){animation-delay:1.2s}
 #verse.oni span:nth-child(2){animation-delay:2s}
 }
-</style><style>@media(min-width:761px){footer:after{content:"";width:9vw}}</style></html>
+</style><style>@media(min-width:761px){footer:after{content:"";width:9vw}}</style><style>
+#claws{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;background:transparent;cursor:pointer;overflow:hidden}
+#claws::backdrop{background:transparent}
+#claws canvas{display:block;width:100%;height:100%}
+body:has(#claws[open]){overflow:hidden}
+</style>
+<dialog id="claws" aria-label="신성해방 · 누르면 건너뛰기"><canvas></canvas></dialog>
+<script>
+(()=>{
+ const overlay=document.querySelector('#claws'),canvas=overlay.firstChild,c=canvas.getContext('2d')
+ let frame,start
+ function close(){cancelAnimationFrame(frame);overlay.close()}
+ overlay.onclick=close
+ overlay.onkeydown=e=>{e.stopPropagation();if(['Enter','Escape',' '].includes(e.key)){e.preventDefault();close()}}
+ window.addEventListener('hashchange',()=>{if(overlay.open&&location.hash!=='#true-name')close()})
+ const unit=x=>Math.max(0,Math.min(1,x))
+ function draw(now){
+  const t=now-start,w=overlay.clientWidth,h=overlay.clientHeight,dpr=Math.min(2,devicePixelRatio)
+  if(t>=2050){close();return}
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+  }
+  c.setTransform(dpr,0,0,dpr,0,0)
+  c.fillStyle='#000';c.fillRect(0,0,w,h)
+  const size=Math.min(w*.178,h*.3),split=unit((t-1350)/650)**3
+  c.save()
+  c.translate(w/2,h/2)
+  c.font='900 '+size+'px serif';c.textAlign='center';c.textBaseline='middle'
+  c.fillStyle='#315eff';c.shadowColor='#1244ff';c.shadowBlur=0
+  Array.from('神聖解放').forEach((letter,i)=>{
+   let a=unit((t-i*85)/290)
+   c.globalAlpha=a
+   c.fillText(letter,(i-1.5)*size*(1.13+.38*(1-a)+split),size*.06)
+  })
+  c.restore()
+  for(let i=0;i<4;i++){
+   const f=unit((t-950-i*42)/330)
+   if(!f)continue
+   const reach=f*(2-f),offset=(i-1.5)*.105
+   const cut=new Path2D()
+   for(let side of [1,-1]){
+    for(let j=0;j<=140;j++){
+     let u=(side===1?j:140-j)*reach/140
+     let x=w*(1.12-1.24*u-.12*Math.sin(Math.PI*u)+offset*(.8+.45*u))
+     let y=h*(-.26+1.52*u+offset*.48)
+     let edge=Math.sin(Math.PI*u)*(.011+.005*Math.sin(u*7+i)+.002*Math.sin(j*19+i)+split*2.7)
+     cut.lineTo(x+side*w*edge,y)
+    }
+   }
+   cut.closePath()
+   c.save()
+   c.strokeStyle='#144fff';c.lineWidth=7;c.stroke(cut);c.strokeStyle='#bceaff';c.lineWidth=2;c.stroke(cut)
+   c.shadowBlur=0;c.globalCompositeOperation='destination-out';c.fill(cut);c.restore()
+  }
+  frame=requestAnimationFrame(draw)
+ }
+ main.addEventListener('click',e=>{
+  if(!e.target.closest('#unlock[href="#true-name"]')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  e.preventDefault()
+  overlay.showModal()
+  start=performance.now();draw(start)
+  location.hash='true-name'
+ })
+})()
+</script>
+</html>
